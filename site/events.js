@@ -6,7 +6,10 @@ const backdrop = document.querySelector("#poster-backdrop");
 const touchLayout = matchMedia("(hover: none)");
 let hoveredCard = null;
 let selectedCard = null;
-let visibleLayer = 0;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let paintedCard = null;
+let exitTimer;
+let cleanupTimer;
 let pendingFrame = 0;
 
 function centeredCard() {
@@ -32,15 +35,31 @@ function refreshBackdrop() {
   if (card === selectedCard) return;
   selectedCard?.classList.remove("highlighted");
   selectedCard = card;
-  backdrop.children[visibleLayer].classList.remove("visible");
-  if (!card) return;
+  clearTimeout(exitTimer);
+  if (!card) {
+    // Crossing a grid gutter should feel like one continuous interaction.
+    exitTimer = setTimeout(() => {
+      backdrop.classList.remove("visible");
+      paintedCard = null;
+    }, 140);
+    return;
+  }
   card.classList.add("highlighted");
-  visibleLayer = 1 - visibleLayer;
-  const layer = backdrop.children[visibleLayer];
+  if (card === paintedCard) return;
+  paintedCard = card;
+  const layer = document.createElement("span");
   const image = card.querySelector(".artwork");
   layer.style.backgroundImage = image ? 'url("' + image.src + '")' : "none";
   layer.style.backgroundColor = card.style.getPropertyValue("--event-theme");
-  layer.classList.add("visible");
+  clearTimeout(cleanupTimer);
+  if (reducedMotion.matches) {
+    backdrop.replaceChildren(layer);
+  } else {
+    // Keep the current composite underneath while the new poster fades in.
+    backdrop.append(layer);
+    cleanupTimer = setTimeout(() => backdrop.replaceChildren(layer), 560);
+  }
+  backdrop.classList.add("visible");
 }
 
 function queueTouchUpdate() {
