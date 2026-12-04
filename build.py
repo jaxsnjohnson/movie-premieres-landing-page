@@ -84,6 +84,7 @@ def write_movie_page(output, template, day, starts_at, expires, event, image):
     description = " · ".join(filter(None, [date_label, event.get("venue")]))
     html = template.substitute(
         title=escape(event["title"]), description=escape(description),
+        art_version=hashlib.sha256(image.read_bytes()).hexdigest()[:12],
         invite=escape(event["invite"]), image=image.name, expires=expires,
         url=f"https://movies.jaxsnjohnson.com/{page.name}/",
     )

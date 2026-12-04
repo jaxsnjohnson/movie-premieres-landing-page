@@ -24,18 +24,24 @@ body {
   position: fixed;
   inset: 0;
   pointer-events: none;
+  overflow: hidden;
+}
+
+#poster-backdrop span {
+  position: absolute;
+  inset: -36px;
   background-position: center;
   background-size: cover;
-  filter: blur(48px) brightness(.55);
+  filter: blur(36px) brightness(.72) saturate(1.15);
   transform: scale(1.18);
   opacity: 0;
 }
 
-#poster-backdrop.visible { opacity: 1; }
+#poster-backdrop .visible { opacity: 1; }
 .header, main { position: relative; }
 
 @media (prefers-reduced-motion: no-preference) {
-  #poster-backdrop { transition: opacity 180ms ease-out; }
+  #poster-backdrop span { transition: opacity 340ms ease-in-out; }
 }
 
 .header {
@@ -102,11 +108,10 @@ h1 {
   text-decoration: none;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .events > li:hover > a.event {
-    --poster-lift: -4px;
-    box-shadow: 0 16px 30px #0009, 0 0 0 2px #ffffff75;
-  }
+a.event.highlighted {
+  --poster-lift: -6px;
+  --poster-scale: 1.018;
+  box-shadow: 0 18px 34px #0009, 0 0 0 2px #ffffff75;
 }
 
 a.event:focus-visible {
@@ -117,8 +122,8 @@ a.event:focus-visible {
 
 @media (prefers-reduced-motion: no-preference) {
   a.event {
-    transform: translateY(var(--poster-lift, 0px));
-    transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+    transform: translateY(var(--poster-lift, 0px)) scale(var(--poster-scale, 1));
+    transition: transform 240ms ease-out, box-shadow 240ms ease-out;
   }
 
   a.event:active,

@@ -3,15 +3,56 @@ const status = document.querySelector("#status");
 const maxDelay = 2_147_483_647;
 
 const backdrop = document.querySelector("#poster-backdrop");
+const touchLayout = matchMedia("(hover: none)");
 let hoveredCard = null;
+let selectedCard = null;
+let visibleLayer = 0;
+let pendingFrame = 0;
+
+function centeredCard() {
+  const center = innerHeight / 2;
+  let nearest = null;
+  let distance = Infinity;
+  for (const card of list.querySelectorAll(".event")) {
+    const rect = card.getBoundingClientRect();
+    if (rect.bottom <= 0 || rect.top >= innerHeight) continue;
+    const offset = Math.abs((rect.top + rect.bottom) / 2 - center);
+    if (offset < distance) {
+      nearest = card;
+      distance = offset;
+    }
+  }
+  return nearest;
+}
 
 function refreshBackdrop() {
   const focusedCard = list.querySelector(".event:focus-visible");
-  const activeCard = hoveredCard?.isConnected ? hoveredCard : focusedCard;
-  const image = activeCard?.querySelector(".artwork");
-  backdrop.style.backgroundImage = image ? 'url("' + image.src + '")' : "";
-  backdrop.classList.toggle("visible", Boolean(image));
+  const card = (hoveredCard?.isConnected && hoveredCard) || focusedCard ||
+    (touchLayout.matches ? centeredCard() : null);
+  if (card === selectedCard) return;
+  selectedCard?.classList.remove("highlighted");
+  selectedCard = card;
+  backdrop.children[visibleLayer].classList.remove("visible");
+  if (!card) return;
+  card.classList.add("highlighted");
+  visibleLayer = 1 - visibleLayer;
+  const layer = backdrop.children[visibleLayer];
+  const image = card.querySelector(".artwork");
+  layer.style.backgroundImage = image ? 'url("' + image.src + '")' : "none";
+  layer.style.backgroundColor = card.style.getPropertyValue("--event-theme");
+  layer.classList.add("visible");
 }
+
+function queueTouchUpdate() {
+  if (!touchLayout.matches || pendingFrame) return;
+  pendingFrame = requestAnimationFrame(() => {
+    pendingFrame = 0;
+    refreshBackdrop();
+  });
+}
+window.addEventListener("scroll", queueTouchUpdate, { passive: true });
+window.addEventListener("resize", queueTouchUpdate);
+touchLayout.addEventListener("change", refreshBackdrop);
 
 function formatDate(event) {
   const day = new Date(event.date + "T12:00:00Z");
