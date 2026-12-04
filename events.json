@@ -18,7 +18,7 @@
       "image": "star-wars.webp",
       "theme": "#674322",
       "themeEnd": "#83511f",
-      "invite": null
+      "invite": "https://jsnj.link/fsw"
     },
     {
       "title": "Star Wars: Star Fighter",
@@ -28,7 +28,7 @@
       "theme": "#4d380e",
       "themeEnd": "#342712",
       "type": "serif",
-      "invite": null
+      "invite": "https://jsnj.link/swsf"
     },
     {
       "title": "Spiderverse",
@@ -36,7 +36,7 @@
       "venue": "Corvallis AMC",
       "image": "spiderverse.webp",
       "theme": "#432453",
-      "invite": null
+      "invite": "https://jsnj.link/sitts3"
     },
     {
       "title": "Minecraft Movie^2",
@@ -44,7 +44,7 @@
       "image": "minecraft.webp",
       "theme": "#710e95",
       "themeEnd": "#a50f61",
-      "invite": null
+      "invite": "https://jsnj.link/mc2"
     },
     {
       "title": "Avengers: Secret Wars",
@@ -53,7 +53,7 @@
       "image": "secret-wars.webp",
       "theme": "#1f2429",
       "type": "plain",
-      "invite": null
+      "invite": "https://jsnj.link/asw"
     }
   ]
 }
