@@ -1,0 +1,59 @@
+{
+  "timeZone": "America/Los_Angeles",
+  "events": [
+    {
+      "title": "Doomsday",
+      "date": "2026-12-17",
+      "time": "19:00",
+      "venue": "AMC 12 Corvallis",
+      "image": "doomsday.webp",
+      "theme": "#275615",
+      "themeEnd": "#3b672d",
+      "invite": "https://jsnj.link/doomsday"
+    },
+    {
+      "title": "Star Wars",
+      "date": "2027-02-18",
+      "venue": "Corvallis AMC",
+      "image": "star-wars.webp",
+      "theme": "#674322",
+      "themeEnd": "#83511f",
+      "invite": null
+    },
+    {
+      "title": "Star Wars: Star Fighter",
+      "date": "2027-05-27",
+      "venue": "Corvallis AMC",
+      "image": "starfighter.webp",
+      "theme": "#4d380e",
+      "themeEnd": "#342712",
+      "type": "serif",
+      "invite": null
+    },
+    {
+      "title": "Spiderverse",
+      "date": "2027-06-17",
+      "venue": "Corvallis AMC",
+      "image": "spiderverse.webp",
+      "theme": "#432453",
+      "invite": null
+    },
+    {
+      "title": "Minecraft Movie^2",
+      "date": "2027-09-16",
+      "image": "minecraft.webp",
+      "theme": "#710e95",
+      "themeEnd": "#a50f61",
+      "invite": null
+    },
+    {
+      "title": "Avengers: Secret Wars",
+      "date": "2027-12-16",
+      "venue": "Corvallis AMC",
+      "image": "secret-wars.webp",
+      "theme": "#1f2429",
+      "type": "plain",
+      "invite": null
+    }
+  ]
+}

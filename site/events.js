@@ -1,0 +1,118 @@
+const list = document.querySelector("#events");
+const status = document.querySelector("#status");
+const maxDelay = 2_147_483_647;
+
+function formatDate(event) {
+  const day = new Date(event.date + "T12:00:00Z");
+  const date = new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(day);
+  if (!event.time) return date;
+
+  const clock = new Intl.DateTimeFormat("en-US", {
+    hour: "numeric",
+    minute: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(event.date + "T" + event.time + ":00Z"));
+  return date + " at " + clock;
+}
+
+function createCard(event) {
+  const item = document.createElement("li");
+  const card = document.createElement(event.invite ? "a" : "article");
+  card.className = "event";
+  card.style.setProperty("--event-theme", event.theme);
+  card.style.setProperty("--event-theme-end", event.themeEnd);
+
+  const image = document.createElement("img");
+  image.className = "artwork";
+  image.alt = "";
+  image.src = "./images/" + event.image;
+  image.addEventListener("error", () => image.remove(), { once: true });
+
+  const details = document.createElement("div");
+  details.className = "details";
+  const heading = document.createElement("h2");
+  heading.className = "event-title";
+  if (event.type) heading.classList.add(event.type);
+  heading.textContent = event.title;
+  const dateLine = document.createElement("p");
+  const time = document.createElement("time");
+  time.dateTime = event.startsAt || event.date;
+  time.textContent = formatDate(event);
+  if (event.invite) {
+    card.href = event.invite;
+    card.setAttribute("aria-label", "Open invite for " + event.title + ", " + time.textContent);
+    const action = document.createElement("span");
+    action.className = "invite-action";
+    action.setAttribute("aria-hidden", "true");
+    action.textContent = "Open invite ↗";
+    card.append(action);
+  }
+  dateLine.append(time);
+  details.append(heading, dateLine);
+
+  if (event.venue) {
+    const venue = document.createElement("p");
+    venue.textContent = event.venue;
+    details.append(venue);
+  }
+
+  card.append(image, details);
+  item.append(card);
+  return item;
+}
+
+async function getJson(path) {
+  const response = await fetch(path, { cache: "no-store" });
+  if (!response.ok) throw new Error("Could not load " + path);
+  return response.json();
+}
+
+async function loadEvents() {
+  const schedule = await getJson("./schedule.json");
+  const upcoming = schedule.filter(({ expires }) => expires > Date.now());
+  const results = await Promise.allSettled(upcoming.map(async ({ id, expires }) => ({
+    expires,
+    event: await getJson("./events/" + id + ".json"),
+  })));
+  const items = results.flatMap(result => {
+    if (result.status !== "fulfilled" || result.value.expires <= Date.now()) return [];
+    const { expires, event } = result.value;
+    const card = createCard(event);
+    list.append(card);
+    return [{ expires, card }];
+  });
+
+  const failed = results.some(result => result.status === "rejected");
+  let timer;
+  function removeExpired() {
+    clearTimeout(timer);
+    const now = Date.now();
+    let nextExpiry = Infinity;
+    for (const { expires, card } of items) {
+      if (expires <= now) card.remove();
+      else nextExpiry = Math.min(nextExpiry, expires);
+    }
+
+    status.hidden = list.childElementCount > 0 && !failed;
+    status.textContent = failed
+      ? "Some premieres could not load. Refresh to try again."
+      : "No upcoming premieres.";
+    if (nextExpiry < Infinity) {
+      timer = setTimeout(removeExpired, Math.min(nextExpiry - now, maxDelay));
+    }
+  }
+
+  document.addEventListener("visibilitychange", removeExpired);
+  window.addEventListener("pageshow", removeExpired);
+  removeExpired();
+}
+
+loadEvents().catch(() => {
+  status.textContent = "Could not load upcoming premieres. Refresh to try again.";
+});
