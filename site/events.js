@@ -166,11 +166,25 @@ function createCard(event) {
       const particle = document.createElement("span");
       particle.textContent = "⌛";
       particle.style.left = ((i * 37 + 4) % 96) + "%";
-      particle.style.animationDelay = ((i * 7) % 15) * 80 + "ms";
+      const duration = 5.2 + ((i * 3) % 7) * 0.45;
+      particle.style.animationDuration = duration + "s";
+      particle.style.animationDelay = -(duration * ((i * 7) % 15) / 15) + "s";
+      particle.style.setProperty("--drift", ((i % 2 ? -1 : 1) * (10 + i)) + "px");
       particle.style.setProperty("--tilt", ((i * 31) % 90 - 45) + "deg");
       hourglasses.append(particle);
     }
     card.append(hourglasses);
+    const pause = document.createElement("button");
+    pause.type = "button";
+    pause.className = "hourglass-control";
+    pause.textContent = "Ⅱ";
+    pause.setAttribute("aria-label", "Pause falling hourglasses");
+    pause.addEventListener("click", () => {
+      const paused = hourglasses.classList.toggle("paused");
+      pause.textContent = paused ? "▶" : "Ⅱ";
+      pause.setAttribute("aria-label", paused ? "Resume falling hourglasses" : "Pause falling hourglasses");
+    });
+    item.append(pause);
   }
   card.append(details);
   item.append(card);

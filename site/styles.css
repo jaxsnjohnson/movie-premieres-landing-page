@@ -85,6 +85,7 @@ h1 {
 }
 
 .events > li {
+  position: relative;
   display: flex;
   min-width: 0;
   container-type: inline-size;
@@ -217,13 +218,13 @@ a.event:focus-visible {
   }
 }
 
-#event-count, .hourglasses { display: none; }
+#event-count, .hourglasses, .hourglass-control { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .event.highlighted .hourglasses {
+  .hourglasses {
     display: block;
     position: absolute;
-    inset: 0 0 24%;
+    inset: 0;
     overflow: hidden;
     pointer-events: none;
     container-type: size;
@@ -232,13 +233,34 @@ a.event:focus-visible {
   .hourglasses span {
     position: absolute;
     top: -1.5em;
-    font-size: clamp(14px, 4cqw, 20px);
-    animation: hourglass-fall 3.6s ease-in both;
+    font-size: clamp(24px, 7.5cqw, 34px);
+    line-height: 1;
+    animation: hourglass-fall 6s linear infinite;
   }
 
+  .hourglasses.paused span { animation-play-state: paused; }
+
+  .hourglass-control {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    z-index: 1;
+    top: 14px;
+    left: 14px;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+    color: white;
+    background: #14181aeb;
+    cursor: pointer;
+  }
+
+  .hourglass-control:focus-visible { outline: 3px solid #ffe363; outline-offset: 2px; }
   @keyframes hourglass-fall {
-    from { transform: translateY(0) rotate(var(--tilt)); opacity: .85; }
-    to { transform: translate(8px, calc(100cqh + 2em)) rotate(100deg); opacity: .55; }
+    from { transform: translateY(0) rotate(var(--tilt)); }
+    50% { transform: translate(var(--drift), 50cqh) rotate(calc(var(--tilt) + 85deg)); }
+    to { transform: translate(0, calc(100cqh + 2em)) rotate(calc(var(--tilt) + 180deg)); }
   }
 }
 
