@@ -20,7 +20,7 @@
       "image": "star-wars.webp",
       "theme": "#674322",
       "themeEnd": "#83511f",
-      "invite": null,
+      "invite": "https://www.icloud.com/invites/08d2QxmZXC3Bqt7SHs3YgIbQw?utm_source=jsnj.link&utm_medium=urlshortener",
       "slug": "star-wars",
       "shortLink": "https://jsnj.link/fsw"
     },
@@ -32,7 +32,7 @@
       "theme": "#4d380e",
       "themeEnd": "#342712",
       "type": "serif",
-      "invite": null,
+      "invite": "https://www.icloud.com/invites/07esWzvmIEEw6diLBLu0UVaOw?utm_source=jsnj.link&utm_medium=urlshortener",
       "slug": "starfighter",
       "shortLink": "https://jsnj.link/swsf"
     },
@@ -42,7 +42,7 @@
       "venue": "Corvallis AMC",
       "image": "spiderverse.webp",
       "theme": "#432453",
-      "invite": null,
+      "invite": "https://www.icloud.com/invites/095fc93lrDi5qmbRoD6pzLevg?utm_source=jsnj.link&utm_medium=urlshortener",
       "slug": "spiderverse",
       "shortLink": "https://jsnj.link/sitts3"
     },
@@ -52,7 +52,7 @@
       "image": "minecraft.webp",
       "theme": "#41291b",
       "themeEnd": "#463022",
-      "invite": null,
+      "invite": "https://www.icloud.com/invites/0805N-LKodeAxozduwWHyIpkQ?utm_source=jsnj.link&utm_medium=urlshortener",
       "slug": "minecraft",
       "shortLink": "https://jsnj.link/mc2"
     },
@@ -63,7 +63,7 @@
       "image": "secret-wars.webp",
       "theme": "#1f2429",
       "type": "plain",
-      "invite": null,
+      "invite": "https://www.icloud.com/invites/0dc56VVABv7pqIEjroCSC5sVQ?utm_source=jsnj.link&utm_medium=urlshortener",
       "slug": "secret-wars",
       "shortLink": "https://jsnj.link/asw"
     }
