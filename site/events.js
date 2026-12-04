@@ -4,6 +4,7 @@ const maxDelay = 2_147_483_647;
 
 const backdrop = document.querySelector("#poster-backdrop");
 const touchLayout = matchMedia("(hover: none)");
+const carousel = matchMedia("(max-width: 650px)");
 let hoveredCard = null;
 let selectedCard = null;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -13,13 +14,15 @@ let cleanupTimer;
 let pendingFrame = 0;
 
 function centeredCard() {
-  const center = innerHeight / 2;
+  const horizontal = carousel.matches;
+  const center = horizontal ? list.clientWidth / 2 : innerHeight / 2;
   let nearest = null;
   let distance = Infinity;
   for (const card of list.querySelectorAll(".event")) {
     const rect = card.getBoundingClientRect();
     if (rect.bottom <= 0 || rect.top >= innerHeight) continue;
-    const offset = Math.abs((rect.top + rect.bottom) / 2 - center);
+    const midpoint = horizontal ? (rect.left + rect.right) / 2 : (rect.top + rect.bottom) / 2;
+    const offset = Math.abs(midpoint - center);
     if (offset < distance) {
       nearest = card;
       distance = offset;
@@ -31,7 +34,7 @@ function centeredCard() {
 function refreshBackdrop() {
   const focusedCard = list.querySelector(".event:focus-visible");
   const card = (hoveredCard?.isConnected && hoveredCard) || focusedCard ||
-    (touchLayout.matches ? centeredCard() : null);
+    ((carousel.matches || touchLayout.matches) ? centeredCard() : null);
   if (card === selectedCard) return;
   selectedCard?.classList.remove("highlighted");
   selectedCard = card;
@@ -63,12 +66,14 @@ function refreshBackdrop() {
 }
 
 function queueTouchUpdate() {
-  if (!touchLayout.matches || pendingFrame) return;
+  if ((!touchLayout.matches && !carousel.matches) || pendingFrame) return;
   pendingFrame = requestAnimationFrame(() => {
     pendingFrame = 0;
     refreshBackdrop();
   });
 }
+list.addEventListener("scroll", queueTouchUpdate, { passive: true });
+carousel.addEventListener("change", refreshBackdrop);
 window.addEventListener("scroll", queueTouchUpdate, { passive: true });
 window.addEventListener("resize", queueTouchUpdate);
 touchLayout.addEventListener("change", refreshBackdrop);
@@ -152,7 +157,22 @@ function createCard(event) {
     details.append(venue);
   }
 
-  card.append(image, details);
+  card.append(image);
+  if (event.slug === "doomsday") {
+    const hourglasses = document.createElement("div");
+    hourglasses.className = "hourglasses";
+    hourglasses.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 15; i++) {
+      const particle = document.createElement("span");
+      particle.textContent = "⌛";
+      particle.style.left = ((i * 37 + 4) % 96) + "%";
+      particle.style.animationDelay = ((i * 7) % 15) * 80 + "ms";
+      particle.style.setProperty("--tilt", ((i * 31) % 90 - 45) + "deg");
+      hourglasses.append(particle);
+    }
+    card.append(hourglasses);
+  }
+  card.append(details);
   item.append(card);
   return item;
 }
@@ -190,6 +210,8 @@ async function loadEvents() {
     }
 
     refreshBackdrop();
+    const count = list.childElementCount;
+    document.querySelector("#event-count").textContent = count ? count + (count === 1 ? " Event" : " Events") : "";
     status.hidden = list.childElementCount > 0 && !failed;
     status.textContent = failed
       ? "Some premieres could not load. Refresh to try again."
