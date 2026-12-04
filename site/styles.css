@@ -84,13 +84,30 @@ h1 {
   text-decoration: none;
 }
 
-a.event:hover {
-  box-shadow: 0 12px 30px #0009, 0 0 0 2px #ffffff75;
+@media (hover: hover) and (pointer: fine) {
+  .events > li:hover > a.event {
+    --poster-lift: -4px;
+    box-shadow: 0 16px 30px #0009, 0 0 0 2px #ffffff75;
+  }
 }
 
 a.event:focus-visible {
+  --poster-lift: -4px;
   outline: 3px solid #ffe363;
   outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a.event {
+    transform: translateY(var(--poster-lift, 0px));
+    transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+  }
+
+  a.event:active,
+  a.event.pressed {
+    transform: scale(.99);
+    transition-duration: 70ms;
+  }
 }
 
 .artwork {

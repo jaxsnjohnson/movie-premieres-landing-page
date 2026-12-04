@@ -46,6 +46,10 @@ function createCard(event) {
   time.textContent = formatDate(event);
   if (event.invite) {
     card.href = event.invite;
+    card.addEventListener("pointerdown", e => {
+      if (e.pointerType === "touch") card.classList.add("pressed");
+    });
+    card.addEventListener("lostpointercapture", () => card.classList.remove("pressed"));
     card.setAttribute("aria-label", "Open invite for " + event.title + ", " + time.textContent);
     const action = document.createElement("span");
     action.className = "invite-action";
