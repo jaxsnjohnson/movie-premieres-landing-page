@@ -16,9 +16,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: python3 build.py
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -34,4 +34,4 @@ jobs:
     steps:
       - name: Publish site
         id: publish
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
