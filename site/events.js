@@ -2,6 +2,17 @@ const list = document.querySelector("#events");
 const status = document.querySelector("#status");
 const maxDelay = 2_147_483_647;
 
+const backdrop = document.querySelector("#poster-backdrop");
+let hoveredCard = null;
+
+function refreshBackdrop() {
+  const focusedCard = list.querySelector(".event:focus-visible");
+  const activeCard = hoveredCard?.isConnected ? hoveredCard : focusedCard;
+  const image = activeCard?.querySelector(".artwork");
+  backdrop.style.backgroundImage = image ? 'url("' + image.src + '")' : "";
+  backdrop.classList.toggle("visible", Boolean(image));
+}
+
 function formatDate(event) {
   const day = new Date(event.date + "T12:00:00Z");
   const date = new Intl.DateTimeFormat("en-US", {
@@ -25,6 +36,21 @@ function createCard(event) {
   const item = document.createElement("li");
   const card = document.createElement(event.invite ? "a" : "article");
   card.className = "event";
+  item.addEventListener("pointerenter", e => {
+    if (e.pointerType !== "touch") {
+      hoveredCard = card;
+      refreshBackdrop();
+    }
+  });
+  item.addEventListener("pointerleave", () => {
+    if (hoveredCard === card) hoveredCard = null;
+    refreshBackdrop();
+  });
+  card.addEventListener("focus", () => {
+    hoveredCard = null;
+    refreshBackdrop();
+  });
+  card.addEventListener("blur", () => queueMicrotask(refreshBackdrop));
   card.style.setProperty("--event-theme", event.theme);
   card.style.setProperty("--event-theme-end", event.themeEnd);
 
@@ -103,6 +129,7 @@ async function loadEvents() {
       else nextExpiry = Math.min(nextExpiry, expires);
     }
 
+    refreshBackdrop();
     status.hidden = list.childElementCount > 0 && !failed;
     status.textContent = failed
       ? "Some premieres could not load. Refresh to try again."

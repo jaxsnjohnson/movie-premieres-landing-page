@@ -20,6 +20,24 @@ body {
     linear-gradient(168deg, #070a0c 4%, #1c232b 43%, #080b0f 72%, #040607 92%);
 }
 
+#poster-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-position: center;
+  background-size: cover;
+  filter: blur(48px) brightness(.55);
+  transform: scale(1.18);
+  opacity: 0;
+}
+
+#poster-backdrop.visible { opacity: 1; }
+.header, main { position: relative; }
+
+@media (prefers-reduced-motion: no-preference) {
+  #poster-backdrop { transition: opacity 180ms ease-out; }
+}
+
 .header {
   padding: 10px 16px;
   border-bottom: 1px solid #ffffff24;

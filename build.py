@@ -5,6 +5,9 @@ import hashlib
 import json
 import re
 import shutil
+import subprocess
+from html import escape
+from string import Template
 import tempfile
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
@@ -37,6 +40,10 @@ def caption_color(color):
 
 
 def prepare_event(event, zone):
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", event["slug"]):
+        raise ValueError("slug must be a lowercase hyphenated name")
+    if not re.fullmatch(r"https://jsnj\.link/[A-Za-z0-9_-]+", event["shortLink"]):
+        raise ValueError("shortLink must be a jsnj.link short URL")
     day = date.fromisoformat(event["date"])
     showtime = event.get("time")
     if showtime is not None:
@@ -56,8 +63,8 @@ def prepare_event(event, zone):
         raise ValueError("type must be serif or plain when specified")
     if event["invite"] is not None:
         invite = urlparse(event["invite"])
-        if invite.scheme != "https" or not invite.hostname or invite.username is not None:
-            raise ValueError("invite must be an HTTPS URL or null")
+        if invite.scheme != "https" or invite.netloc not in ("www.icloud.com", "icloud.com") or not re.fullmatch(r"/invites/[A-Za-z0-9_-]+/?", invite.path):
+            raise ValueError("invite must be a direct HTTPS iCloud invitation URL or null")
 
     details = {
         **event,
@@ -68,8 +75,32 @@ def prepare_event(event, zone):
     return day, starts_at, expires_at, details
 
 
+def write_movie_page(output, template, day, starts_at, expires, event, image):
+    page = output / event["slug"]
+    page.mkdir()
+    date_label = day.strftime("%A, %B %-d, %Y")
+    if starts_at:
+        date_label += starts_at.strftime(" at %-I:%M %p %Z")
+    description = " · ".join(filter(None, [date_label, event.get("venue")]))
+    html = template.substitute(
+        title=escape(event["title"]), description=escape(description),
+        invite=escape(event["invite"]), image=image.name, expires=expires,
+        url=f"https://movies.jaxsnjohnson.com/{page.name}/",
+    )
+    (page / "index.html").write_text(html, encoding="utf-8")
+    # Preserve the complete poster in the center of a landscape social card.
+    subprocess.run([
+        shutil.which("magick") or "convert", str(image), "-gravity", "center",
+        "(", "+clone", "-resize", "1200x630^", "-extent", "1200x630",
+        "-blur", "0x22", "-brightness-contrast", "-30x0", ")",
+        "+swap", "-resize", "x630", "-composite", "-strip", "-quality", "86",
+        str(page / "poster.jpg"),
+    ], check=True)
+
+
 def build():
     source = json.loads((ROOT / "events.json").read_text(encoding="utf-8"))
+    template = Template((ROOT / "templates/movie.html").read_text(encoding="utf-8"))
     zone = ZoneInfo(source["timeZone"])
     now = datetime.now(zone)
     upcoming = []
@@ -92,12 +123,16 @@ def build():
         (output / "images").mkdir()
 
         schedule = []
-        for _, _, expires_at, details, image in upcoming:
+        for day, starts_at, expires_at, details, image in upcoming:
+            expires = int(expires_at.timestamp() * 1000)
+            if details["invite"]:
+                write_movie_page(output, template, day, starts_at, expires, details, image)
+            details["invite"] = details["shortLink"]
             body = encode_json(details)
             event_id = hashlib.sha256(body).hexdigest()[:20]
             (output / "events" / f"{event_id}.json").write_bytes(body)
             shutil.copy2(image, output / "images" / image.name)
-            schedule.append({"id": event_id, "expires": int(expires_at.timestamp() * 1000)})
+            schedule.append({"id": event_id, "expires": expires})
         (output / "schedule.json").write_bytes(encode_json(schedule))
 
         destination = ROOT / "dist"

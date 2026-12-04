@@ -9,7 +9,9 @@
       "image": "doomsday.webp",
       "theme": "#275615",
       "themeEnd": "#3b672d",
-      "invite": "https://jsnj.link/doomsday"
+      "invite": "https://www.icloud.com/invites/0c6UhGnVipNPMUlgYjCnkI7_Q",
+      "slug": "doomsday",
+      "shortLink": "https://jsnj.link/doomsday"
     },
     {
       "title": "Star Wars",
@@ -18,7 +20,9 @@
       "image": "star-wars.webp",
       "theme": "#674322",
       "themeEnd": "#83511f",
-      "invite": "https://jsnj.link/fsw"
+      "invite": null,
+      "slug": "star-wars",
+      "shortLink": "https://jsnj.link/fsw"
     },
     {
       "title": "Star Wars: Star Fighter",
@@ -28,7 +32,9 @@
       "theme": "#4d380e",
       "themeEnd": "#342712",
       "type": "serif",
-      "invite": "https://jsnj.link/swsf"
+      "invite": null,
+      "slug": "starfighter",
+      "shortLink": "https://jsnj.link/swsf"
     },
     {
       "title": "Spiderverse",
@@ -36,15 +42,19 @@
       "venue": "Corvallis AMC",
       "image": "spiderverse.webp",
       "theme": "#432453",
-      "invite": "https://jsnj.link/sitts3"
+      "invite": null,
+      "slug": "spiderverse",
+      "shortLink": "https://jsnj.link/sitts3"
     },
     {
       "title": "Minecraft Movie^2",
       "date": "2027-09-16",
       "image": "minecraft.webp",
-      "theme": "#710e95",
-      "themeEnd": "#a50f61",
-      "invite": "https://jsnj.link/mc2"
+      "theme": "#41291b",
+      "themeEnd": "#463022",
+      "invite": null,
+      "slug": "minecraft",
+      "shortLink": "https://jsnj.link/mc2"
     },
     {
       "title": "Avengers: Secret Wars",
@@ -53,7 +63,9 @@
       "image": "secret-wars.webp",
       "theme": "#1f2429",
       "type": "plain",
-      "invite": "https://jsnj.link/asw"
+      "invite": null,
+      "slug": "secret-wars",
+      "shortLink": "https://jsnj.link/asw"
     }
   ]
 }
